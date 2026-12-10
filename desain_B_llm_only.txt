@@ -1,0 +1,84 @@
+DOKUMEN DESAIN - VERSION B: LLM-ONLY
+Task Scheduling Assistant
+============================================================
+
+1. RINGKASAN
+Aplikasi yang mengirim informasi task ke LLM lewat prompt dan
+menampilkan jawabannya. Tidak ada tools, loop, atau perubahan
+environment. Ini bukan agent, dan dipakai sebagai pembanding.
+
+2. GOAL
+Menghasilkan rekomendasi jadwal berdasarkan priority, deadline,
+durasi, dan waktu tersedia. Goal hanya ada di dalam prompt.
+
+3. ARSITEKTUR
+
+  User Input -> Prompt -> LLM -> Jawaban teks -> SELESAI
+
+4. MODEL
+  Endpoint apa pun yang kompatibel dengan API OpenAI, diatur lewat
+  environment variable: LLM_BASE_URL, LLM_MODEL, LLM_API_KEY
+
+  OpenRouter (default)
+    LLM_BASE_URL = https://openrouter.ai/api/v1
+    LLM_MODEL    = google/gemma-4-26b-a4b-it:free
+  Ollama (lokal, tanpa vendor)
+    LLM_BASE_URL = http://localhost:11434/v1
+    LLM_MODEL    = qwen3:8b
+    LLM_API_KEY  = ollama (diisi bebas)
+
+  Temperature : 0.2
+
+Gunakan model dan temperature yang sama dengan Version C.
+
+5. KOMPONEN
+  build_prompt(variant, tasks, available_min)  menyusun prompt
+  call_llm(prompt)                             satu request ke API
+  main()                                       menjalankan 2 varian
+
+6. VARIASI PROMPT
+
+Prompt 1 (basic):
+  "I have 3 hours available. Assignment A is high priority, due
+  tomorrow, and takes 2 hours. Assignment B is medium priority,
+  due in 3 days, and takes 1 hour. Assignment C is low priority,
+  due in 7 days, and takes 30 minutes. Create a task schedule."
+
+Prompt 2 (structured): data task sama, ditambah instruksi
+  "Prioritize urgent and important tasks. Do not split tasks or
+  exceed 3 hours. Postpone tasks that cannot fit into the
+  available time. Show the task order, duration, and status."
+
+7. SKENARIO UJI
+
+7.1 Dasar
+  Jalankan tiap prompt 3 kali (total 6 request) untuk melihat
+  konsistensi jawaban.
+
+7.2 Perubahan environment
+  Task D (High, due besok, 1 jam) masuk. Sistem tidak punya state,
+  jadi pengguna harus menulis ulang prompt berisi semua task dan
+  informasi bahwa A sudah dijadwalkan.
+
+8. KRITERIA PENILAIAN (diisi dari hasil run asli)
+
+  Kriteria                      Prompt 1    Prompt 2
+  Total waktu <= 180 menit
+  Task tidak dipecah
+  A dijadwalkan pertama
+  Task yang tidak muat ditunda
+  Konsisten dalam 3 run
+
+9. PENANGANAN KESALAHAN
+- Error API atau rate limit: coba ulang maksimal 2 kali.
+- Jawaban LLM yang salah TIDAK divalidasi. Pengguna harus
+  memeriksanya sendiri.
+
+10. KETERBATASAN
+- Tidak mengubah status task.
+- Tidak mengingat percakapan sebelumnya.
+- Tidak bisa memeriksa hasilnya sendiri.
+- Format jawaban bisa berbeda antar run.
+
+11. FILE
+  llm/llm_app.py

@@ -1,0 +1,13 @@
+# Secrets
+.env
+llm/.env
+
+# Experiment output
+llm/runs/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

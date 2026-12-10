@@ -1,0 +1,26 @@
+{
+  "remaining_min": 180,
+  "tasks": [
+    {
+      "id": "A",
+      "name": "Laporan mingguan",
+      "priority": "High",
+      "due_in_days": 1,
+      "duration_min": 120
+    },
+    {
+      "id": "B",
+      "name": "Review kode",
+      "priority": "Medium",
+      "due_in_days": 3,
+      "duration_min": 60
+    },
+    {
+      "id": "C",
+      "name": "Rapikan dokumentasi",
+      "priority": "Low",
+      "due_in_days": 7,
+      "duration_min": 30
+    }
+  ]
+}
